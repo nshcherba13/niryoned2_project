@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+
+    <title>{{ title or 'RoboCops' }}</title>
+
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Jaro:opsz@6..72"
+          rel="stylesheet">
+
+    <link
+            rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles/style.css') }}">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.ico') }}">
+
+</head>
+
+<body class="white-bg">
+
+<!-- HEADER -->
+<nav class="navbar navbar-expand-lg white-bg py-3 shadow-sm">
+    <div class="container-fluid">
+        <a class="navbar-brand dark-blue px-3" href="#">
+            <h2 class="m-0 jaro">RoboCops</h2>
+        </a>
+
+        <div class="d-flex">
+            <a class="btn btn-tryout jaro text-white px-4 py-2 rounded-pill" href="{{ url_for('auth.logout') }}">
+                Log out
+            </a>
+        </div>
+    </div>
+</nav>
+
+<div class="container-fluid">
+    <div class="row">
+
+        <aside class="col-md-3 col-lg-2 sidebar light-blue-bg min-vh-100 p-0 d-none d-md-block">
+
+            <ul class="nav flex-column mt-4">
+
+                <li class="nav-item">
+                    <a class="nav-link sidebar-link text-white {% if active=='profile' %}active{% endif %}"
+                       href="{{ url_for('auth.profile') }}">
+                        <i class="fa-solid fa-user sidebar-icon"></i>
+                        <span class="sidebar-text">My Profile</span>
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link sidebar-link text-white {% if active=='robot' %}active{% endif %}"
+                       href="{{ url_for('robot.controls') }}">
+                        <i class="fa-solid fa-robot sidebar-icon"></i>
+                        <span class="sidebar-text">Robot Controls</span>
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link sidebar-link text-white {% if active=='admin' %}active{% endif %}"
+                       href="{{ url_for('admin.admin_panel') }}">
+                        <i class="fa-solid fa-user-gear sidebar-icon"></i>
+                        <span class="sidebar-text">Admin Controls</span>
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link sidebar-link text-white {% if active=='logs' %}active{% endif %}"
+                       href="{{ url_for('robot_logs.logs') }}">
+                        <i class="fa-solid fa-list sidebar-icon"></i>
+                        <span class="sidebar-text">Robot Logs</span>
+                    </a>
+                </li>
+
+            </ul>
+        </aside>
+
+        <!-- MOBILE SIDEBAR (hidden by default) -->
+        <div class="mobile-sidebar d-md-none" id="mobileSidebar">
+
+            <a class="nav-link sidebar-link text-white d-flex align-items-center"
+               href="{{ url_for('auth.profile') }}">
+                <i class="fa-solid fa-user me-2"></i> My Profile
+            </a>
+
+            <a class="nav-link sidebar-link text-white d-flex align-items-center"
+               href="{{ url_for('robot.controls') }}">
+                <i class="fa-solid fa-robot me-2"></i> Robot Controls
+            </a>
+
+            <a class="nav-link sidebar-link text-white d-flex align-items-center" href="#">
+                <i class="fa-solid fa-user-gear me-2"></i> Admin Controls
+            </a>
+
+            <a class="nav-link sidebar-link text-white d-flex align-items-center" href="#">
+                <i class="fa-solid fa-list me-2"></i> Robot Logs
+            </a>
+
+        </div>
+
+        <button class="btn btn-tryout  d-md-none mb-3" id="openSidebar">
+            ☰ Menu
+        </button>
+
+        <!-- MAIN CONTENT -->
+        <main class="col-12 col-md-9 col-lg-10 py-4">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</div>
+
+<footer class="text-center footer-glass footer-profile" data-aos="zoom-in">
+    <img src="{{ url_for('static', filename='img/robot2.png') }}"
+         alt="Ned2 robot"
+         class="img-fluid footer-icon">
+    <p class="mb-0 dark-blue jaro footer-text">RoboCops © 2025–2026</p>
+</footer>
+
+</body>
+
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+    AOS.init({duration: 800});
+</script>
+
+<script>
+    document.getElementById("openSidebar").addEventListener("click", function () {
+        document.getElementById("mobileSidebar").classList.toggle("open");
+    });
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</html>

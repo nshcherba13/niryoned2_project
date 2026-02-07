@@ -1,0 +1,298 @@
+{% extends "base_profile.html" %}
+{% block content %}
+
+<div class="container">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="jaro dark-blue">Admins</h2>
+
+        <a href="{{ url_for('admin.add_user') }}"
+           class="btn btn-tryout jaro text-white px-4 py-2 rounded-pill" data-bs-toggle="modal"
+           data-bs-target="#addAdminModal">
+            + Add admin
+        </a>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+    {% if category.startswith("admin") %}
+    {% set alert_class = "alert-info" %}
+
+    {% if "success" in category %}
+    {% set alert_class = "alert-success" %}
+    {% elif "error" in category %}
+    {% set alert_class = "alert-danger" %}
+    {% elif "warning" in category %}
+    {% set alert_class = "alert-warning" %}
+    {% endif %}
+
+    <div class="alert {{ alert_class }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endif %}
+    {% endfor %}
+    {% endwith %}
+    <div class="card p-3 shadow-sm table-responsive">
+
+        <table class="table align-middle table-hover">
+            <thead>
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Birthday</th>
+                <th>Last login</th>
+                <th>Joined</th>
+            </tr>
+            </thead>
+
+            <tbody>
+            {% for user in users %}
+            <tr>
+                <td>{{ user.name or "—" }}</td>
+
+                <td>{{ user.email }}</td>
+
+                <td>
+                    {{ user.birthday.strftime("%d.%m.%Y") if user.birthday else "—" }}
+                </td>
+
+                <td>
+                    {{ user.last_login.strftime("%d.%m.%Y %H:%M") if user.last_login else "—" }}
+                </td>
+
+                <td>
+                    {{ user.created_at.strftime("%d.%m.%Y") if user.created_at else "—" }}
+                </td>
+
+                <td class="text-end">
+                    {% if user.id != current_user.id %}
+                    <button type="button"
+                            class="btn btn-pink btn-sm rounded-pill"
+                            data-bs-toggle="modal"
+                            data-bs-target="#deleteAdminModal"
+                            data-user-id="{{ user.id }}"
+                            data-user-email="{{ user.email }}">
+                        Delete
+                    </button>
+                    {% else %}
+                    <span class="text-muted small px-2">You</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="modal fade" id="addAdminModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+
+            <!-- Header -->
+            <div class="modal-header border-0 pb-0">
+                <div class="px-3 pt-3">
+                    <h3 class="jaro dark-blue mb-0">Add new admin</h3>
+                    <p class="text-muted mt-3">
+                        Create a new administrator account
+                    </p>
+                </div>
+                <button type="button"
+                        class="btn-close px-3"
+                        data-bs-dismiss="modal"></button>
+            </div>
+
+            <!-- Body -->
+            <div class="modal-body px-4 px-md-5 pb-4 mt-0">
+
+                <form method="POST" action="{{ url_for('admin.add_user') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <!-- Name -->
+                    <div class="mb-1">
+                        <label class="form-label">Name</label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="fa-solid fa-user"></i>
+                            </span>
+                            <input class="form-control" name="name" id="adminName" required>
+                            <div class="invalid-feedback">
+                                Please enter at least 2 characters.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Email -->
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="fa-solid fa-envelope"></i>
+                            </span>
+                            <input class="form-control" type="email" name="email" id="adminEmail" required>
+                            <div class="invalid-feedback">
+                                Please enter at least 2 characters.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Birthday -->
+                    <div class="mb-3">
+                        <label class="form-label">Birthday</label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="fa-solid fa-cake-candles"></i>
+                            </span>
+                            <input class="form-control" type="date" name="birthday">
+                        </div>
+                    </div>
+
+                    <!-- Temporary password -->
+                    <div class="mb-4">
+                        <label class="form-label">Temporary password</label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="fa-solid fa-key"></i>
+                            </span>
+                            <input class="form-control" type="password" name="password" id="adminPassword" required>
+                        </div>
+                        <div class="invalid-feedback">
+                            Password must be at least 8 characters long.
+                        </div>
+                        <small class="text-muted">
+                            The admin can change this password later.
+                        </small>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="d-flex justify-content-between gap-3 mt-4">
+                        <button type="button"
+                                class="btn btn-pink rounded-pill px-4 py-2"
+                                data-bs-dismiss="modal">
+                            Cancel
+                        </button>
+
+                        <button class="btn btn-tryout text-white px-4 py-2 rounded-pill" id="createAdminBtn" disabled>
+                            Create admin
+                        </button>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="deleteAdminModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg rounded-4">
+
+            <div class="modal-header border-0">
+                <h5 class="modal-title text-danger">
+                    <i class="fa-solid fa-triangle-exclamation me-2"></i>
+                    Delete admin
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <p>
+                    Are you sure you want to delete admin:
+                    <strong id="deleteAdminEmail"></strong>?
+                </p>
+                <p class="text-muted mb-0">
+                    This action cannot be undone.
+                </p>
+            </div>
+
+            <div class="modal-footer border-0 d-flex justify-content-between">
+                <button type="button"
+                        class="btn btn-outline-secondary rounded-pill px-4"
+                        data-bs-dismiss="modal">
+                    Cancel
+                </button>
+
+                <form method="POST" id="deleteAdminForm">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <button class="btn btn-pink rounded-pill px-4">
+                        Delete
+                    </button>
+                </form>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    const form = document.getElementById("addAdminForm");
+    const nameInput = document.getElementById("adminName");
+    const emailInput = document.getElementById("adminEmail");
+    const passwordInput = document.getElementById("adminPassword");
+    const submitBtn = document.getElementById("createAdminBtn");
+
+    function validateForm() {
+        let valid = true;
+
+        // Name
+        if (nameInput.value.trim().length < 2) {
+            nameInput.classList.add("is-invalid");
+            valid = false;
+        } else {
+            nameInput.classList.remove("is-invalid");
+            nameInput.classList.add("is-valid");
+        }
+
+        // Email
+        if (!emailInput.checkValidity()) {
+            emailInput.classList.add("is-invalid");
+            valid = false;
+        } else {
+            emailInput.classList.remove("is-invalid");
+            emailInput.classList.add("is-valid");
+        }
+
+        // Password
+        if (passwordInput.value.length < 8) {
+            passwordInput.classList.add("is-invalid");
+            valid = false;
+        } else {
+            passwordInput.classList.remove("is-invalid");
+            passwordInput.classList.add("is-valid");
+        }
+
+        submitBtn.disabled = !valid;
+        return valid;
+    }
+
+    [nameInput, emailInput, passwordInput].forEach(input => {
+        input.addEventListener("input", validateForm);
+    });
+
+    form.addEventListener("submit", e => {
+        if (!validateForm()) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+    });
+</script>
+
+<script>
+    const deleteModal = document.getElementById("deleteAdminModal");
+    const deleteForm = document.getElementById("deleteAdminForm");
+    const emailSpan = document.getElementById("deleteAdminEmail");
+
+    deleteModal.addEventListener("show.bs.modal", function (event) {
+        const button = event.relatedTarget;
+
+        const userId = button.getAttribute("data-user-id");
+        const userEmail = button.getAttribute("data-user-email");
+
+        emailSpan.textContent = userEmail;
+        deleteForm.action = `/admin/delete/${userId}`;
+    });
+</script>
+
+{% endblock %}

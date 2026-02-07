@@ -1,0 +1,49 @@
+{% extends "base_profile.html" %}
+{% block content %}
+
+<div class="container">
+
+    <h2 class="jaro dark-blue mb-4">Logs of work</h2>
+
+    <!-- FILTERS -->
+    <form method="get" class="row g-3 mb-4">
+        <div class="col-12 col-md-4">
+            <select class="form-select" name="level" onchange="this.form.submit()">
+                <option value="">All levels</option>
+                {% for level in log_levels %}
+                <option value="{{ level }}" {% if level== selected_level %}selected{% endif %}>{{ level }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-12 col-md-4">
+            <input type="date" class="form-control" name="date" value="{{ selected_date }}"
+                   onchange="this.form.submit()">
+        </div>
+    </form>
+
+    <!-- LOGS BOX -->
+    <div class="card p-3 shadow-sm logs-box" style="min-height: 300px">
+
+        {% for log in logs %}
+        {% set level = log.level.value if log.level is not string else log.level %}
+
+        <div class="d-flex flex-wrap align-items-center mb-2">
+            <small class="text-muted me-3 w-100 w-md-auto">
+                {{ log.created_at.strftime("%d.%m.%Y %H:%M") }}
+            </small>
+
+            <span class="badge bg-{{ log_level_styles[level] }} me-3">
+      {{ level }}
+    </span>
+
+            <span class="mt-1 mt-md-0">
+      {{ log.message }}
+    </span>
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+
+{% endblock %}

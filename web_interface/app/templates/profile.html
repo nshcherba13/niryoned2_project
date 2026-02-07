@@ -1,0 +1,295 @@
+{% extends "base_profile.html" %}
+{% block content %}
+
+<div class="container">
+
+    <div class="card p-4 shadow-sm">
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+        {% if category.startswith("profile") %}
+        {% set alert_class = "alert-info" %}
+
+        {% if "success" in category %}
+        {% set alert_class = "alert-success" %}
+        {% elif "error" in category %}
+        {% set alert_class = "alert-danger" %}
+        {% elif "warning" in category %}
+        {% set alert_class = "alert-warning" %}
+        {% endif %}
+
+        <div class="alert {{ alert_class }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endif %}
+        {% endfor %}
+        {% endwith %}
+
+        <!-- TOP SECTION: Avatar + Edit Icon -->
+        <div class="d-flex align-items-center">
+            <img src="{{ user.avatar_url }}"
+                 class="rounded-circle me-4"
+                 style="width:140px; height:140px; object-fit:cover;">
+
+            <div>
+                <h3 class="jaro dark-blue">{{ user.name }}</h3>
+                <p class="text-muted mb-1"><strong>Email:</strong> {{ user.email }}</p>
+                <p class="text-muted mb-1"><strong>Birthday:</strong> {{ user.birthday or "—" }}</p>
+                <p class="text-muted mb-1">
+                    <strong>Last login:</strong>
+                    {{ user.last_login.strftime("%d.%m.%Y %H:%M") if user.last_login else "—" }}
+                </p>
+            </div>
+
+            <!-- Edit Button -->
+            <button id="editBtn"
+                    class="btn btn-tryout jaro text-white rounded-pill ms-auto">
+                <i class="fa-solid fa-pen"></i>
+            </button>
+        </div>
+
+        <hr>
+
+        <!-- EDIT FORM (HIDDEN BY DEFAULT) -->
+        <form id="editForm"
+              method="POST"
+              enctype="multipart/form-data"
+              action="{{ url_for('auth.update_profile') }}"
+              class="edit-form mt-4 px-2">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="row">
+
+                <!-- Name -->
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Name</label>
+                    <input type="text"
+                           class="form-control"
+                           name="name"
+                           value="{{ user.name }}">
+                </div>
+
+                <!-- Birthday -->
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Birthday</label>
+                    <input type="date"
+                           class="form-control"
+                           name="birthday"
+                           value="{{ user.birthday }}">
+                </div>
+
+                <!-- Email -->
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email"
+                           class="form-control"
+                           name="email"
+                           value="{{ user.email }}"
+                           required>
+                    <div class="invalid-feedback">
+                        Please enter a valid email address.
+                    </div>
+                </div>
+
+                <!-- New Password -->
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">New Password</label>
+                    <input type="password"
+                           class="form-control"
+                           id="password"
+                           name="password"
+                           placeholder="Leave empty to keep current password">
+
+                    <div class="progress mt-2" style="height: 6px;">
+                        <div id="passwordStrength"
+                             class="progress-bar"
+                             role="progressbar"
+                             style="width: 0%">
+                        </div>
+                    </div>
+
+                    <small id="passwordHint" class="text-muted"></small>
+                </div>
+
+                <!-- Confirm Password -->
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Confirm Password</label>
+                    <input type="password"
+                           class="form-control"
+                           id="passwordConfirm"
+                           name="password_confirm">
+                    <div class="invalid-feedback">
+                        Passwords do not match.
+                    </div>
+                </div>
+
+                <!-- Avatar -->
+                <div class="col-md-12 mb-3">
+                    <label class="form-label">Upload Avatar</label>
+                    <input type="file"
+                           class="form-control"
+                           name="avatar">
+                </div>
+
+            </div>
+
+            <button id="saveBtn" class="btn btn-tryout jaro text-white px-4 py-2 rounded-pill mt-3" disabled>Save
+                Changes
+            </button>
+        </form>
+
+    </div>
+
+    <!-- ROBOT STATUS SECTION -->
+    <div class="card mt-4 p-4 shadow-sm">
+
+        <h4 class="jaro dark-blue mb-3">
+            Robot Status
+        </h4>
+
+        {% if robot_connected %}
+        <div class="alert alert-success d-flex align-items-center mb-0" role="alert">
+            <i class="fa-solid fa-circle-check me-2"></i>
+            <div>
+                Robot is connected
+                {% if robot_ip %}
+                (IP: <strong>{{ robot_ip }}</strong>)
+                {% endif %}
+            </div>
+        </div>
+        {% else %}
+        <div class="alert alert-danger d-flex align-items-center" role="alert">
+            <i class="fa-solid fa-triangle-exclamation me-2"></i>
+            <div>
+                Robot is currently <strong>not connected</strong>.<br>
+                Please go to <em>Robot Controls</em> to establish a connection.
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-center">
+            <a href="{{ url_for('robot.controls') }}"
+               class="btn btn-tryout jaro text-white px-4 py-2 rounded-pill mt-3">
+                Go to Robot Controls
+            </a>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+
+<!-- Show edit form -->
+
+<script>
+    const editBtn = document.getElementById("editBtn");
+    const editForm = document.getElementById("editForm");
+
+    editBtn.addEventListener("click", () => {
+        editForm.classList.toggle("open");
+    });
+</script>
+
+<!-- Form validation -->
+
+<script>
+    const password = document.getElementById("password");
+    const confirm = document.getElementById("passwordConfirm");
+
+    function checkPasswordsMatch() {
+        if (!password.value && !confirm.value) {
+            confirm.classList.remove("is-invalid", "is-valid");
+            return true;
+        }
+
+        if (password.value === confirm.value) {
+            confirm.classList.remove("is-invalid");
+            confirm.classList.add("is-valid");
+            return true;
+        } else {
+            confirm.classList.remove("is-valid");
+            confirm.classList.add("is-invalid");
+            return false;
+        }
+    }
+
+    password.addEventListener("input", checkPasswordsMatch);
+    confirm.addEventListener("input", checkPasswordsMatch);
+</script>
+
+<!-- Password strength -->
+
+<script>
+    const passwordInput = document.getElementById("password");
+    const strengthBar = document.getElementById("passwordStrength");
+    const hint = document.getElementById("passwordHint");
+
+    passwordInput.addEventListener("input", () => {
+        const val = passwordInput.value;
+        let strength = 0;
+
+        if (val.length >= 8) strength++;
+        if (/[A-Z]/.test(val)) strength++;
+        if (/[0-9]/.test(val)) strength++;
+        if (/[^A-Za-z0-9]/.test(val)) strength++;
+
+        const levels = [
+            {color: "bg-danger", text: "Very weak"},
+            {color: "bg-warning", text: "Weak"},
+            {color: "bg-info", text: "Good"},
+            {color: "bg-success", text: "Strong"}
+        ];
+
+        if (val.length === 0) {
+            strengthBar.style.width = "0%";
+            strengthBar.className = "progress-bar";
+            hint.textContent = "";
+            return;
+        }
+
+        strengthBar.style.width = `${strength * 25}%`;
+        strengthBar.className = `progress-bar ${levels[strength - 1]?.color}`;
+        hint.textContent = levels[strength - 1]?.text || "";
+    });
+</script>
+
+<!-- Email validation -->
+
+<script>
+    const form = document.getElementById("editForm");
+    const email = document.querySelector('input[name="email"]');
+    const saveBtn = document.getElementById("saveBtn");
+
+    function validateForm() {
+        let valid = true;
+
+        // Email validation
+        if (!email.checkValidity()) {
+            valid = false;
+        }
+
+        // Password validation
+        if (password.value || confirm.value) {
+            if (password.value !== confirm.value) {
+                valid = false;
+            }
+        }
+
+        saveBtn.disabled = !valid;
+        return valid;
+    }
+
+    // Live validation
+    [email, password, confirm].forEach(el => {
+        el.addEventListener("input", validateForm);
+    });
+
+    // Final submit protection
+    form.addEventListener("submit", function (e) {
+        if (!validateForm()) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+    });
+</script>
+
+{% endblock %}

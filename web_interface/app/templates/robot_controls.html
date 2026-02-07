@@ -1,0 +1,1192 @@
+{% extends "base_profile.html" %}
+{% block content %}
+
+<div class="container">
+
+    <h2 class="jaro dark-blue mb-4">Robot Controls</h2>
+
+    <div class="accordion" id="robotAccordion">
+
+        <!-- ================= ROBOT SETTINGS ================= -->
+        <div class="accordion-item mb-3">
+            <h2 class="accordion-header">
+                <button class="accordion-button" type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#robotSettings">
+                    Robot Settings
+                </button>
+            </h2>
+
+            <div id="robotSettings" class="accordion-collapse collapse show">
+                <div class="accordion-body">
+
+                    <!-- IP -->
+                    <div class="d-flex align-items-center mb-3 gap-3">
+                        <p class="mb-0">
+                            Enter the IP address of the robot to establish a connection.
+                        </p>
+                        <input type="text"
+                               class="form-control"
+                               id="robotIp"
+                               placeholder="192.168.0.10"
+                               style="max-width: 260px;"
+                               required>
+
+                        <div class="invalid-feedback">
+                            Please enter a valid IP address.
+                        </div>
+                        <button class="btn btn-pink px-4 rounded-pill" id="connectBtn">
+                            Connect to IP
+                        </button>
+                    </div>
+
+                    <!-- Calibration -->
+                    <div class="d-flex align-items-center justify-content-between mt-4">
+                        <p class="mb-0">
+                            Starts the calibration process. The robot moves to its initial position and calibrates its
+                            sensors for accurate motion.
+                        </p>
+                        <button id="btnCalibrate" class="btn btn-pink px-4 rounded-pill">
+                            Calibrate
+                        </button>
+                    </div>
+                    <div id="calibrateMsg" class="mt-2 small"></div>
+
+                    <!-- Sorting -->
+                    <div class="d-flex align-items-center justify-content-between mt-4">
+                        <p class="mb-0">
+                            The robot moves to its observation position and starts the sorting process.
+                        </p>
+                        <button id="btnStartWork" class="btn btn-pink px-4 rounded-pill">
+                            Start work
+                        </button>
+                    </div>
+
+
+                    <div class="d-flex align-items-center justify-content-between mt-4">
+                        <p class="mb-0">
+                            The robot will stop the sorting process and will go to its "home" position.
+                        </p>
+                        <button id="btnStopWork" class="btn btn-pink px-4 rounded-pill">
+                            Stop work
+                        </button>
+                    </div>
+
+                    <div id="workMsg" class="mt-2 small"></div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= ROBOT POSITIONS ================= -->
+        <div class="accordion-item mb-3">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#robotPositions">
+                    Robot Positions
+                </button>
+            </h2>
+
+            <div id="robotPositions" class="accordion-collapse collapse">
+                <div class="accordion-body">
+
+                    <!-- Current Position -->
+                    <h6 class="fw-bold mb-3">Current Robot Position</h6>
+
+                    <div class="row g-2 mb-4" id="currentPoseGroup">
+                        {% for axis in ["x","y","z","roll","pitch","yaw"] %}
+                        <div class="col-4 col-md-2">
+                            <input class="form-control coordinate-input"
+                                   placeholder="{{ axis|capitalize }}"
+                                   data-field="{{ axis }}"
+                                   readonly>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <button id="btnGetPose" class="btn btn-tryout text-white px-4 py-2 rounded-pill mb-3" type="button">
+                        Get Current Position
+                    </button>
+
+                    <div id="poseMsg" class="mt-2 small"></div>
+
+                    <hr>
+
+
+                    <h6 class="fw-bold mb-3">Move Robot to Pose</h6>
+
+                    <div class="row g-2 mb-4">
+                        {% for axis in ["x","y","z","roll","pitch","yaw"] %}
+                        <div class="col-4 col-md-2">
+                            <input class="form-control coordinate-input"
+                                   placeholder="{{ axis|capitalize }}"
+                                   data-axis-type="{{ 'position' if axis in ['x','y','z'] else 'rotation' }}"
+                                   data-group="move"
+                                   data-field="{{ axis }}">
+                        </div>
+                        {% endfor %}
+
+                    </div>
+
+                    <button class="btn btn-tryout text-white px-4 py-2 rounded-pill mb-3"
+                            data-action-btn="move">
+                        Move
+                    </button>
+                    <div id="moveMsg" class="mt-2 small"></div>
+
+                    <hr>
+
+                    <h6 class="fw-bold mb-3">Observation Pose</h6>
+
+                    <div class="row g-2 mb-4" id="observationPoseGroup">
+                        {% for axis in ["x","y","z","roll","pitch","yaw"] %}
+                        <div class="col-4 col-md-2">
+                            <input class="form-control coordinate-input"
+                                   placeholder="{{ axis|capitalize }}"
+                                   data-axis-type="{{ 'position' if axis in ['x','y','z'] else 'rotation' }}"
+                                   data-group="observation"
+                                   data-field="{{ axis }}">
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <button class="btn btn-pink px-4 rounded-pill mb-2" data-action-btn="observation">
+                        Change
+                    </button>
+                    <div id="observationMsg" class="mt-2 small"></div>
+
+                    <hr>
+
+                    <!-- Bin Positions -->
+                    <h6 class="fw-bold mb-3">Bin Positions</h6>
+
+                    {% set bins = [
+                    ("Plastic", "plastic_bin"),
+                    ("Metal", "metal_bin"),
+                    ("Paper", "paper_bin"),
+                    ("Other", "other_bin")
+                    ] %}
+
+                    {% for title, key in bins %}
+
+                    <div class="mb-3" data-bin-key="{{ key }}">
+                        <strong>Bin {{ title }}</strong>
+
+                        <div class="row g-2 mt-1">
+                            {% for axis in ["x","y","z","roll","pitch","yaw"] %}
+                            <div class="col-4 col-md-2">
+                                <input class="form-control coordinate-input"
+                                       placeholder="{{ axis|capitalize }}"
+                                       data-axis-type="{{ 'position' if axis in ['x','y','z'] else 'rotation' }}"
+                                       data-group="bin-{{ key }}"
+                                       data-field="{{ axis }}">
+                            </div>
+                            {% endfor %}
+
+                            <div class="col-12 col-md-2">
+                                <button class="btn btn-pink px-4 rounded-pill"
+                                        type="button"
+                                        data-action-btn="bin-{{ key }}"
+                                        data-bin-key="{{ key }}">
+                                    Change
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="mt-2 small" id="msg-bin-{{ key }}"></div>
+                    </div>
+                    {% endfor %}
+
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= HOMOGRAPHY ================= -->
+
+        <div class="accordion-item mb-3">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#workspaceCalibration">
+                    Workspace Calibration
+                </button>
+            </h2>
+
+            <div id="workspaceCalibration" class="accordion-collapse collapse">
+                <div class="accordion-body">
+
+                    <button class="btn btn-tryout text-white rounded-pill mb-3"
+                            id="startHomography">
+                        Start workspace calibration
+                    </button>
+
+                    <p class="text-muted mb-3">
+                        Click 4 corners of the workspace in the following order:
+                        <br>
+                        <strong>1</strong> – top left,
+                        <strong>2</strong> – top right,
+                        <strong>3</strong> – bottom right,
+                        <strong>4</strong> – bottom left
+                    </p>
+
+                    <div class="alert alert-info py-2 mb-3 text-center small"
+                         id="workspaceHint">
+                        Click <strong>Top left</strong> corner
+                    </div>
+
+                    <div id="homographyStage" class="d-none">
+
+                        <div class="d-flex justify-content-center mb-3">
+                            <div class="border rounded-4 p-3 shadow-sm bg-white"
+                                 style="max-width: 720px; width: 100%;">
+                                <canvas id="workspaceCanvas"
+                                        class="img-fluid rounded"></canvas>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-center  gap-3">
+                            <button class="btn btn-pink rounded-pill"
+                                    id="resetWorkspace">
+                                Reset
+                            </button>
+
+                            <button class="btn btn-tryout rounded-pill"
+                                    id="saveWorkspace"
+                                    disabled>
+                                Save workspace
+                            </button>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+
+        <!-- ================= CAMERA STREAM ================= -->
+        <div class="accordion-item mb-3">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#cameraStream">
+                    Camera Stream
+                </button>
+            </h2>
+            <div id="cameraStream" class="accordion-collapse collapse">
+                <div class="accordion-body">
+
+                    <div class="ratio ratio-16x9 bg-light rounded overflow-hidden">
+                        <img id="cameraStreamImg"
+                             class="w-100 h-100"
+                             style="object-fit: contain; display:none;"
+                             src=""
+                             alt="Camera stream">
+
+                        <div id="cameraStreamPlaceholder"
+                             class="position-absolute top-0 start-0 w-100 h-100 d-flex flex-column align-items-center justify-content-center text-center p-4"
+                             style="background: rgba(248,249,250,0.95);">
+                            <div class="mb-2" style="font-size: 48px;"></div>
+                            <div class="fw-semibold">Camera stream is not running</div>
+                            <div class="text-muted small mt-1">
+                                Press <strong>Start Stream</strong> to begin.
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- PLACEHOLDER -->
+
+
+                    <div class="mt-3">
+                        <button id="btnStartStream" class="btn btn-tryout text-white px-4 py-2 rounded-pill mt-3">
+                            Start Stream
+                        </button>
+                        <button id="btnStopStream" class="btn btn-pink px-4 py-2 rounded-pill mt-3">
+                            Stop Stream
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= ROBOT STATISTICS ================= -->
+        <div class="accordion-item">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#robotStats">
+                    Robot Statistics
+                </button>
+            </h2>
+
+            <div id="robotStats" class="accordion-collapse collapse">
+                <div class="card p-3 shadow-sm m-3">
+                    <div class="chart-wrap">
+                        <canvas id="binsChart"></canvas>
+                    </div>
+                    <div id="binsChartMsg" class="small mt-2 text-muted"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- ================= OBSERVATION POSE WARNING MODAL ================= -->
+
+    <div class="modal fade" id="homographyWarningModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 shadow">
+
+                <div class="modal-header border-0">
+                    <h5 class="modal-title text-warning">
+                        <i class="fa-solid fa-triangle-exclamation me-2"></i>
+                        Observation pose changed
+                    </h5>
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    <p>
+                        The camera position has been updated.
+                    </p>
+                    <p class="mb-0 text-muted">
+                        Workspace calibration (homography) may no longer be valid.
+                        We recommend recalibrating the workspace.
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        // ===== Helpers =====
+        function getCsrfToken() {
+            const el = document.querySelector('meta[name="csrf-token"]');
+            return el ? el.getAttribute("content") : "";
+        }
+
+        async function postJson(url, payload) {
+            const res = await fetch(url, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": getCsrfToken(),
+                },
+                body: JSON.stringify(payload || {}),
+            });
+
+            const raw = await res.text();
+            let data = null;
+            try {
+                data = raw ? JSON.parse(raw) : null;
+            } catch (e) {
+            }
+
+            if (!res.ok) {
+                const msg = (data && (data.error || data.message)) || raw || `HTTP ${res.status}`;
+                throw new Error(msg);
+            }
+
+            return data;
+        }
+
+        async function getJson(url) {
+            const res = await fetch(url, {
+                method: "GET",
+                headers: {
+                    "X-CSRFToken": getCsrfToken(),
+                },
+            });
+
+            const raw = await res.text();
+            let data = null;
+            try {
+                data = raw ? JSON.parse(raw) : null;
+            } catch (e) {
+            }
+
+            if (!res.ok) {
+                const msg = (data && (data.error || data.message)) || raw || `HTTP ${res.status}`;
+                throw new Error(msg);
+            }
+
+            return data;
+        }
+
+
+        function isValidIP(ip) {
+            const ipRegex =
+                /^(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/;
+            return ipRegex.test(ip);
+        }
+
+        // ===== Connect =====
+        const ipInput = document.getElementById("robotIp");
+        const connectBtn = document.getElementById("connectBtn");
+
+        if (ipInput) {
+            ipInput.addEventListener("input", () => {
+                if (isValidIP(ipInput.value.trim())) {
+                    ipInput.classList.remove("is-invalid");
+                    ipInput.classList.add("is-valid");
+                } else {
+                    ipInput.classList.remove("is-valid");
+                    ipInput.classList.add("is-invalid");
+                }
+            });
+        }
+
+        if (ipInput && connectBtn) {
+            connectBtn.addEventListener("click", async () => {
+                const ip = (ipInput.value || "").trim();
+
+                if (!isValidIP(ip)) {
+                    ipInput.classList.add("is-invalid");
+                    ipInput.classList.remove("is-valid");
+                    alert("Invalid IP");
+                    return;
+                }
+
+                connectBtn.disabled = true;
+                const oldText = connectBtn.textContent;
+                connectBtn.textContent = "Connecting...";
+
+                try {
+                    const data = await postJson("/robot/set-ip", {ip});
+                    console.log("Connect result:", data);
+
+                    if (data?.ok === false) alert(data.error || "Connect failed");
+                    else alert("Connected!");
+                } catch (err) {
+                    console.error(err);
+                    alert("Connect error: " + err.message);
+                } finally {
+                    connectBtn.disabled = false;
+                    connectBtn.textContent = oldText;
+                }
+            });
+        }
+
+        // ===== Calibrate =====
+        const btnCalibrate = document.getElementById("btnCalibrate");
+        const calibrateMsg = document.getElementById("calibrateMsg");
+
+        if (btnCalibrate) {
+            btnCalibrate.addEventListener("click", async () => {
+                btnCalibrate.disabled = true;
+                const oldText = btnCalibrate.textContent;
+                btnCalibrate.textContent = "Calibrating...";
+                if (calibrateMsg) calibrateMsg.textContent = "";
+
+                try {
+                    const data = await postJson("/robot/calibrate", {});
+                    if (data?.ok === false) throw new Error(data.error || "Calibration failed");
+
+                    if (calibrateMsg) {
+                        calibrateMsg.textContent = "Calibration completed";
+                        calibrateMsg.className = "mt-2 small text-success";
+                    }
+                } catch (err) {
+                    if (calibrateMsg) {
+                        calibrateMsg.textContent = err.message || "Calibration failed";
+                        calibrateMsg.className = "mt-2 small text-danger";
+                    } else {
+                        alert(err.message || "Calibration failed");
+                    }
+                } finally {
+                    btnCalibrate.disabled = false;
+                    btnCalibrate.textContent = oldText;
+                }
+            });
+        }
+
+        function fillCurrentPose(pose) {
+            const group = document.getElementById("currentPoseGroup");
+            if (!group) return;
+
+            const fields = ["x", "y", "z", "roll", "pitch", "yaw"];
+            fields.forEach((f) => {
+                const input = group.querySelector(`input[data-field="${f}"]`);
+                if (!input) return;
+                const v = pose[f];
+                input.value = (typeof v === "number") ? v.toFixed(4) : (v ?? "");
+            });
+        }
+
+        const btnGetPose = document.getElementById("btnGetPose");
+        const poseMsg = document.getElementById("poseMsg");
+
+        if (btnGetPose) {
+            btnGetPose.addEventListener("click", async () => {
+                btnGetPose.disabled = true;
+                const oldText = btnGetPose.textContent;
+                btnGetPose.textContent = "Reading...";
+                if (poseMsg) poseMsg.textContent = "";
+
+                try {
+                    const data = await getJson("/robot/pose/current");
+                    if (data?.ok === false) throw new Error(data.error || "Failed to get pose");
+                    const pose = data.pose ?? data;
+
+                    fillCurrentPose(pose);
+
+                    if (poseMsg) {
+                        poseMsg.textContent = "Cuurent pose updated";
+                        poseMsg.className = "mt-2 small text-success";
+                    }
+                } catch (err) {
+                    if (poseMsg) {
+                        poseMsg.textContent = err.message || "Failed to get pose";
+                        poseMsg.className = "mt-2 small text-danger";
+                    } else {
+                        alert(err.message || "Failed to get pose");
+                    }
+                } finally {
+                    btnGetPose.disabled = false;
+                    btnGetPose.textContent = oldText;
+                }
+            });
+        }
+
+        function readPoseFromGroup(groupName) {
+            const inputs = document.querySelectorAll(`.coordinate-input[data-group="${groupName}"]`);
+            const pose = {};
+            inputs.forEach((inp) => {
+                const key = inp.dataset.field;   // x/y/z/roll/pitch/yaw
+                if (!key) return;
+
+                const v = Number((inp.value || "").trim());
+                pose[key] = v;
+            });
+            return pose;
+        }
+
+        function poseIsComplete(p) {
+            const keys = ["x", "y", "z", "roll", "pitch", "yaw"];
+            return keys.every(k => typeof p[k] === "number" && !Number.isNaN(p[k]));
+        }
+
+        const btnMove = document.querySelector('[data-action-btn="move"]');
+        const moveMsg = document.getElementById("moveMsg");
+
+        if (btnMove) {
+            btnMove.addEventListener("click", async () => {
+                const pose = readPoseFromGroup("move");
+
+                if (!poseIsComplete(pose)) {
+                    if (moveMsg) {
+                        moveMsg.textContent = "Please fill all 6 values (x,y,z,roll,pitch,yaw).";
+                        moveMsg.className = "mt-2 small text-danger";
+                    } else {
+                        alert("Fill all 6 values");
+                    }
+                    return;
+                }
+
+                btnMove.disabled = true;
+                const oldText = btnMove.textContent;
+                btnMove.textContent = "Moving...";
+                if (moveMsg) moveMsg.textContent = "";
+
+                try {
+                    const data = await postJson("/robot/pose/move", pose);
+
+                    if (data?.ok === false) throw new Error(data.error || "Move failed");
+
+                    if (moveMsg) {
+                        moveMsg.textContent = "Robot moved";
+                        moveMsg.className = "mt-2 small text-success";
+                    } else {
+                        alert("Robot moved");
+                    }
+                } catch (err) {
+                    if (moveMsg) {
+                        moveMsg.textContent = err.message || "Move failed";
+                        moveMsg.className = "mt-2 small text-danger";
+                    } else {
+                        alert(err.message || "Move failed");
+                    }
+                } finally {
+                    btnMove.disabled = false;
+                    btnMove.textContent = oldText;
+                }
+            });
+        }
+
+        const btn = document.querySelector('[data-action-btn="observation"]');
+        const msg = document.getElementById("observationMsg");
+        const homographyModalEl = document.getElementById("homographyWarningModal");
+        const homographyModal = homographyModalEl ? new bootstrap.Modal(homographyModalEl) : null;
+
+        if (!btn) return;
+
+        btn.addEventListener("click", async () => {
+            btn.disabled = true;
+            const oldText = btn.textContent;
+            btn.textContent = "Saving...";
+            if (msg) {
+                msg.textContent = "";
+                msg.className = "mt-2 small";
+            }
+
+            try {
+                const pose = readPoseFromGroup("observation");
+                const data = await postJson("/robot/pose/observation", pose);
+
+                if (data?.ok === false) throw new Error(data.error || "Save failed");
+
+                if (msg) {
+                    msg.textContent = "Observation pose saved";
+                    msg.className = "mt-2 small text-success";
+                    if (homographyModal) homographyModal.show();
+                } else {
+                    alert("Observation pose saved");
+                }
+
+            } catch (err) {
+                if (msg) {
+                    msg.textContent = err.message || "Save failed";
+                    msg.className = "mt-2 small text-danger";
+                } else {
+                    alert(err.message || "Save failed");
+                }
+            } finally {
+                btn.disabled = false;
+                btn.textContent = oldText;
+            }
+
+        });
+
+        function fillPoseToGroup(groupId, pose) {
+            const group = document.getElementById(groupId);
+            if (!group) return;
+
+            ["x", "y", "z", "roll", "pitch", "yaw"].forEach((f) => {
+                const input = group.querySelector(`input[data-field="${f}"]`);
+                if (!input) return;
+                const v = pose?.[f];
+                input.value = (typeof v === "number") ? v.toFixed(4) : (v ?? "");
+            });
+        }
+
+        async function loadObservationPoseOnPage() {
+            const msg = document.getElementById("observationMsg");
+
+            try {
+                const data = await getJson("/robot/pose/observation");
+                if (data?.ok === false) throw new Error(data.error || "Failed to load observation pose");
+
+                const pose = data.pose ?? data;
+                fillPoseToGroup("observationPoseGroup", pose);
+
+                if (msg) {
+                    msg.textContent = "Observation pose loaded";
+                    msg.className = "mt-2 small text-success";
+                }
+            } catch (err) {
+                if (msg) {
+                    msg.textContent = err.message || "Observation pose not set";
+                    msg.className = "mt-2 small text-muted";
+                }
+            }
+        }
+
+        loadObservationPoseOnPage();
+
+        function setMsg(binKey, text, kind) {
+            const el = document.getElementById(`msg-bin-${binKey}`);
+            if (!el) return;
+            el.textContent = text || "";
+            el.className = `mt-2 small ${kind === "ok" ? "text-success" : kind === "err" ? "text-danger" : "text-muted"}`;
+        }
+
+        function fillBinPose(binKey, pose) {
+            const group = document.querySelectorAll(`.coordinate-input[data-group="bin-${binKey}"]`);
+            if (!group.length) return;
+
+            const fields = ["x", "y", "z", "roll", "pitch", "yaw"];
+            fields.forEach((f) => {
+                const input = document.querySelector(`.coordinate-input[data-group="bin-${binKey}"][data-field="${f}"]`);
+                if (!input) return;
+                const v = pose?.[f];
+                input.value = (typeof v === "number") ? v.toFixed(4) : (v ?? "");
+            });
+        }
+
+        function readBinPose(binKey) {
+            const fields = ["x", "y", "z", "roll", "pitch", "yaw"];
+            const pose = {};
+            fields.forEach((f) => {
+                const input = document.querySelector(`.coordinate-input[data-group="bin-${binKey}"][data-field="${f}"]`);
+                const raw = (input?.value || "").trim();
+                pose[f] = raw === "" ? NaN : Number(raw);
+            });
+
+            const bad = fields.filter(f => Number.isNaN(pose[f]));
+            if (bad.length) throw new Error(`Fill all fields: ${bad.join(", ")}`);
+
+            return pose;
+        }
+
+
+        (async () => {
+            try {
+                const data = await getJson("/robot/pose/bins"); // Flask route
+                if (data?.ok === false) throw new Error(data.error || "Failed to load bins");
+
+                const bins = data.bins || {};
+                Object.entries(bins).forEach(([binKey, pose]) => {
+                    if (pose) fillBinPose(binKey, pose);
+                    setMsg(binKey, pose ? "Change existing pose if needed" : "Not set yet", pose ? "ok" : "muted");
+                });
+            } catch (e) {
+                console.error(e);
+                alert("Failed to load bin poses: " + (e.message || e));
+            }
+        })();
+
+        // ===== 2) Save by clicking Change =====
+        document.querySelectorAll('[data-action-btn^="bin-"]').forEach((btn) => {
+            btn.addEventListener("click", async () => {
+                const binKey = btn.dataset.binKey;
+                if (!binKey) return;
+
+                btn.disabled = true;
+                const oldText = btn.textContent;
+                btn.textContent = "Saving...";
+                setMsg(binKey, "", "muted");
+
+                try {
+                    const pose = readBinPose(binKey);
+
+                    const data = await postJson(`/robot/pose/bins/${binKey}`, pose);
+
+                    if (data?.ok === false) throw new Error(data.error || "Save failed");
+
+                    if (data.pose) fillBinPose(binKey, data.pose);
+
+                    setMsg(binKey, "Saved", "ok");
+                } catch (e) {
+                    console.error(e);
+                    setMsg(binKey, e.message || "Save failed", "err");
+                } finally {
+                    btn.disabled = false;
+                    btn.textContent = oldText;
+                }
+            });
+        });
+
+        const img = document.getElementById("cameraStreamImg");
+        const ph = document.getElementById("cameraStreamPlaceholder");
+
+        const btnStart = document.getElementById("btnStartStream");
+        const btnStop = document.getElementById("btnStopStream");
+
+        const STREAM_URL = "http://127.0.0.1:8000/robot/camera/stream.mjpeg";
+
+        function showPlaceholder() {
+            ph.classList.remove("d-none");
+            ph.classList.add("d-flex");
+        }
+
+        function hidePlaceholder() {
+            ph.classList.add("d-none");
+            ph.classList.remove("d-flex");
+        }
+
+        function startStream() {
+            hidePlaceholder();
+
+            img.style.display = "block";
+            img.src = STREAM_URL + "?t=" + Date.now();
+
+        }
+
+        function stopStream() {
+            img.src = "";
+            img.style.display = "none";
+            showPlaceholder(
+                "Camera stream is not running",
+                'Press <strong>Start Stream</strong> to begin.'
+            );
+        }
+
+
+        img.addEventListener("error", () => {
+            img.style.display = "none";
+            showPlaceholder(
+                "Stream unavailable",
+                '<span class="small text-muted">Robot service is not reachable or stream is stopped.</span>'
+            );
+        });
+
+        if (btnStart) btnStart.addEventListener("click", (e) => {
+            e.preventDefault();
+            startStream();
+        });
+
+        if (btnStop) btnStop.addEventListener("click", (e) => {
+            e.preventDefault();
+            stopStream();
+        });
+
+        stopStream();
+
+
+        const btnStartWork = document.getElementById("btnStartWork");
+        const btnStopWork = document.getElementById("btnStopWork");
+        const workMsg = document.getElementById("workMsg");
+
+        function setWorkMsg(text, ok = true) {
+            if (!workMsg) return;
+            workMsg.textContent = text;
+            workMsg.className = "mt-2 small " + (ok ? "text-success" : "text-danger");
+        }
+
+        if (btnStartWork) {
+            btnStartWork.addEventListener("click", async () => {
+                btnStartWork.disabled = true;
+                try {
+                    const data = await postJson("/robot/work/start", {});
+                    if (data?.ok === false) throw new Error(data.error || "Start failed");
+                    setWorkMsg(`Started. Task: ${data.task_id}`, true);
+                } catch (e) {
+                    setWorkMsg(e.message || "Start failed", false);
+                } finally {
+                    btnStartWork.disabled = false;
+                }
+            });
+        }
+
+        if (btnStopWork) {
+            btnStopWork.addEventListener("click", async () => {
+                btnStopWork.disabled = true;
+                try {
+                    const data = await postJson("/robot/work/stop", {});
+                    if (data?.ok === false) throw new Error(data.error || "Stop failed");
+                    setWorkMsg("Stopping… (robot will finish current step then stop)", true);
+                } catch (e) {
+                    setWorkMsg(e.message || "Stop failed", false);
+                } finally {
+                    btnStopWork.disabled = false;
+                }
+            });
+        }
+
+
+        // ===== BIN STATS =====
+        const statsCanvas = document.getElementById("binsChart");
+        const statsMsg = document.getElementById("binsChartMsg");
+        const statsCollapse = document.getElementById("robotStats");
+
+        let binsChartInstance = null;
+
+        function setStatsMsg(text, kind = "muted") {
+            if (!statsMsg) return;
+            statsMsg.textContent = text || "";
+            statsMsg.className =
+                "mt-2 small " + (kind === "ok" ? "text-success" : kind === "err" ? "text-danger" : "text-muted");
+        }
+
+        async function loadBinStats() {
+            if (!statsCanvas) return;
+
+            try {
+                if (typeof Chart === "undefined") {
+                    throw new Error("Chart.js is not loaded (Chart is undefined)");
+                }
+
+                setStatsMsg("Loading…", "muted");
+
+                const data = await getJson("/robot/statistics");
+                if (data?.ok === false) throw new Error(data.error || "Failed to load stats");
+
+                const bins = data.bins || {};
+
+                const labels = ["Plastic", "Metal", "Paper", "Other"];
+                const keys = ["plastic_bin", "metal_bin", "paper_bin", "other_bin"];
+                const values = keys.map(k => Number(bins[k] || 0));
+
+                if (binsChartInstance) {
+                    binsChartInstance.destroy();
+                    binsChartInstance = null;
+                }
+
+                binsChartInstance = new Chart(statsCanvas, {
+                    type: "bar",
+                    data: {
+                        labels,
+                        datasets: [{
+                            label: "Items sorted",
+                            data: values
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {legend: {display: false}},
+                        scales: {
+                            y: {beginAtZero: true, ticks: {precision: 0}}
+                        }
+                    }
+                });
+
+                const total = values.reduce((a, b) => a + b, 0);
+                setStatsMsg(total ? `Total: ${total}` : "No data yet", total ? "ok" : "muted");
+            } catch (err) {
+                console.error(err);
+
+                if (binsChartInstance) {
+                    binsChartInstance.destroy();
+                    binsChartInstance = null;
+                }
+
+                setStatsMsg("Stats unavailable: " + (err.message || err), "err");
+            }
+        }
+
+        if (statsCollapse) {
+            statsCollapse.addEventListener("shown.bs.collapse", () => {
+                setTimeout(loadBinStats, 50);
+            });
+        }
+
+        if (statsCollapse && statsCollapse.classList.contains("show")) {
+            loadBinStats();
+        }
+
+
+    });
+</script>
+
+<script>
+    const coordInputs = document.querySelectorAll(".coordinate-input");
+    const actionButtons = document.querySelectorAll("[data-action-btn]");
+
+    function validateCoordinate(input) {
+        const value = input.value.trim();
+
+        if (value === "") {
+            input.classList.remove("is-valid", "is-invalid");
+            return false;
+        }
+
+        const num = Number(value);
+        if (isNaN(num)) {
+            input.classList.add("is-invalid");
+            input.classList.remove("is-valid");
+            return false;
+        }
+
+        const type = input.dataset.axisType;
+        let valid = true;
+
+        if (type === "position") {
+            valid = num >= -1.0 && num <= 1.0;
+        }
+
+        if (type === "rotation") {
+            valid = num >= -Math.PI && num <= Math.PI;
+        }
+
+        input.classList.toggle("is-valid", valid);
+        input.classList.toggle("is-invalid", !valid);
+        return valid;
+    }
+
+    function validateGroup(groupName) {
+        const inputs = document.querySelectorAll(
+            `.coordinate-input[data-group="${groupName}"]`
+        );
+
+        let valid = true;
+        inputs.forEach(input => {
+            if (!validateCoordinate(input)) valid = false;
+        });
+
+        const btn = document.querySelector(
+            `[data-action-btn="${groupName}"]`
+        );
+
+        if (btn) btn.disabled = !valid;
+    }
+
+    coordInputs.forEach(input => {
+        input.addEventListener("input", () => {
+            validateCoordinate(input);
+
+            if (input.dataset.group) {
+                validateGroup(input.dataset.group);
+            }
+        });
+    });
+</script>
+
+<script>
+    /* ================= HOMOGRAPHY WORKSPACE CALIBRATION ================= */
+
+    const startBtn = document.getElementById("startHomography");
+    const stage = document.getElementById("homographyStage");
+    const canvas = document.getElementById("workspaceCanvas");
+    const resetBtn = document.getElementById("resetWorkspace");
+    const saveBtn = document.getElementById("saveWorkspace");
+
+    const ctx = canvas.getContext("2d");
+
+    let img = new Image();
+    let points = [];
+
+    /* ---------- UI helpers ---------- */
+
+    function setSaveEnabled() {
+        saveBtn.disabled = points.length !== 4;
+    }
+
+    function draw() {
+        if (!img.naturalWidth) return;
+
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+        points.forEach((p, i) => {
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 6, 0, Math.PI * 2);
+            ctx.fillStyle = "#ff0055";
+            ctx.fill();
+
+            ctx.fillStyle = "#000";
+            ctx.font = "16px sans-serif";
+            ctx.fillText(String(i + 1), p.x + 8, p.y - 8);
+        });
+
+        if (points.length > 1) {
+            ctx.beginPath();
+            ctx.moveTo(points[0].x, points[0].y);
+            for (let i = 1; i < points.length; i++) {
+                ctx.lineTo(points[i].x, points[i].y);
+            }
+            ctx.strokeStyle = "#ff0055";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+        }
+    }
+
+    /* ---------- Hint ---------- */
+
+    const hint = document.getElementById("workspaceHint");
+
+    function updateHint() {
+        const steps = [
+            "Click Top left corner",
+            "Click Top right corner",
+            "Click Bottom right corner",
+            "Click Bottom left corner",
+            "All points selected"
+        ];
+        hint.innerHTML = steps[points.length] || steps[4];
+    }
+
+    /* ---------- Image loader ---------- */
+
+    function loadImageToCanvas(imageUrl) {
+        img = new Image();
+        img.onload = () => {
+            stage.classList.remove("d-none");
+            points = [];
+            setSaveEnabled();
+            draw();
+            updateHint();
+        };
+        img.src = imageUrl;
+    }
+
+    /* ---------- Events ---------- */
+
+    // START calibration
+    startBtn.addEventListener("click", () => {
+        fetch("/robot/homography/start", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"}
+        })
+            .then(res => {
+                if (!res.ok) throw new Error("Server error");
+                return res.json();
+            })
+            .then(data => {
+                if (!data.ok || !data.image_url) {
+                    throw new Error("Invalid response");
+                }
+                loadImageToCanvas(data.image_url);
+            })
+            .catch(err => {
+                console.error(err);
+                alert("Failed to start workspace calibration");
+            });
+    });
+
+    // CLICK on canvas → add point
+    canvas.addEventListener("click", (e) => {
+        if (points.length >= 4) return;
+
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+
+        const x = Math.round((e.clientX - rect.left) * scaleX);
+        const y = Math.round((e.clientY - rect.top) * scaleY);
+
+        points.push({x, y});
+        setSaveEnabled();
+        draw();
+        updateHint();
+    });
+
+    // RESET points
+    resetBtn.addEventListener("click", () => {
+        points = [];
+        setSaveEnabled();
+        draw();
+        updateHint();
+    });
+
+    // SAVE homography
+    saveBtn.addEventListener("click", async () => {
+        if (points.length !== 4) return;
+
+        const payload = {
+            points: points.map(p => [p.x, p.y])
+        };
+
+        try {
+            const res = await fetch("/robot/homography/save", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify(payload)
+            });
+
+            const data = await res.json();
+
+            if (!data.ok) {
+                alert(data.error || "Failed to save homography");
+                return;
+            }
+
+            alert("Workspace calibration saved successfully!");
+        } catch (err) {
+            console.error(err);
+            alert("Error while saving homography");
+        }
+    });
+</script>
+
+
+{% endblock %}

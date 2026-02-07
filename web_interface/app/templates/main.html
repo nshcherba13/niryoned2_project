@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+            rel="stylesheet"
+    >
+
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Jaro:opsz@6..72"
+          rel="stylesheet">
+
+    <link
+            rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles/style.css') }}">
+
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.ico') }}">
+
+
+    <title>RoboCops</title>
+</head>
+<body class="white-bg">
+
+<!-- HEADER -->
+<nav class="navbar navbar-expand-lg white-bg py-3">
+    <div class="container">
+        <a class="navbar-brand dark-blue" href="{{ url_for('auth.index') }}">
+            <h2 class="m-0 jaro">RoboCops</h2>
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="jaro navbar-nav ms-auto me-3">
+                <li class="nav-item mx-2"><a class="nav-link dark-blue" href="#about">Project</a></li>
+                <li class="nav-item mx-2"><a class="nav-link dark-blue" href="#team">About Us</a></li>
+                <li class="nav-item mx-2"><a class="nav-link dark-blue" href="#perspectives">Future Steps</a></li>
+            </ul>
+            <a class="btn btn-tryout jaro px-4 py-2 rounded-pill" href="{{ url_for('auth.login') }}">Try Out</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container py-3">
+    <div class="row align-items-center">
+
+        <div class="col-md-6 text-center">
+            <img src="{{ url_for('static', filename='img/ned.gif') }}" class="img-fluid robot-img" alt="robot">
+        </div>
+
+        <div class="col-md-6 text-center text-md-start">
+            <div class="jaro hero-text dark-blue fw-bold">
+                Detect.<br>
+                Decide.<br>
+                Grab.
+            </div>
+        </div>
+
+    </div>
+</div>
+<div>
+    <!-- ABOUT PROJECT SECTION -->
+    <section class="pink-bg py-5" id="about">
+        <div class="container text-center">
+
+            <h2 class="jaro white mb-5" data-aos="fade-up">What is our project about?</h2>
+
+            <div class="row g-4 justify-content-center">
+
+                <div class="col-12 col-sm-6 col-lg-4" data-aos="fade-up" data-aos-delay="100">
+                    <div class="card-box white-bg p-4 rounded shadow-sm h-100">
+                        <h4 class="black jaro mb-3 fw-bold">Project Summary</h4>
+                        <p class="black">
+                            Our project focuses on building a semi-autonomous waste-sorting robot.
+                            Using AI-driven perception and a robotic arm, the system detects waste,
+                            classifies it, and places it into the correct recycling bin without human intervention.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="col-12 col-sm-6 col-lg-4" data-aos="fade-up" data-aos-delay="200">
+                    <div class="card-box white-bg p-4 rounded shadow-sm h-100">
+                        <h4 class="black jaro mb-3 fw-bold">Core Functionality</h4>
+                        <p class="black">
+                            A camera captures the scene and sends it to an AI pipeline based on YOLOv8.
+                            The system identifies each object, segments its shape, determines the orientation
+                            for gripping, and classifies it into waste categories such as plastic, paper,
+                            or organic materials.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="col-12 col-sm-6 col-lg-4" data-aos="fade-up" data-aos-delay="300">
+                    <div class="card-box white-bg p-4 rounded shadow-sm h-100">
+                        <h4 class="black jaro mb-3 fw-bold">Technology & Hardware</h4>
+                        <p class="black">
+                            The robot is powered by a Niryo Ned2 arm, a Raspberry Pi camera,
+                            and a web interface built with Flask and FastAPI.
+                            Our neural models combine object detection, segmentation
+                            and classification into one coordinated decision-making pipeline.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </section>
+
+</div>
+
+<div>
+    <section class="white-bg py-5" id="team">
+        <div class="container">
+
+            <h2 class="team-title text-center mb-5" data-aos="fade-up">
+                The “Robo-Teachers”
+            </h2>
+
+            <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4 justify-content-center">
+
+                <!-- Hannes -->
+                <div class="col text-center" data-aos="zoom-in">
+                    <img src="{{ url_for('static', filename='img/hannes.png') }}"
+                         class="rounded-circle team-photo mb-3" alt="Hannes">
+                    <div class="team-name">Hannes<br>Biewald</div>
+                    <p class="mt-2">
+                        <em>Training the robot to recognize trash and praying it won’t classify us as recyclables.</em>
+                    </p>
+                </div>
+
+                <!-- Immanuel -->
+                <div class="col text-center" data-aos="zoom-in" data-aos-delay="100">
+                    <img src="{{ url_for('static', filename='img/immanuel.png') }}"
+                         class="rounded-circle team-photo mb-3" alt="Immanuel">
+                    <div class="team-name">Immanuel<br>Mauch</div>
+                    <p class="mt-2">
+                        <em>When YOLO says 0.49 confidence, I say “close enough”, robot says “table go brrr”.</em>
+                    </p>
+                </div>
+
+                <!-- Jan -->
+                <div class="col text-center" data-aos="zoom-in" data-aos-delay="200">
+                    <img src="{{ url_for('static', filename='img/jan.png') }}"
+                         class="rounded-circle team-photo mb-3" alt="Jan">
+                    <div class="team-name">Jan<br>Schrutka</div>
+                    <p class="mt-2">
+                        <em>Debugging the robot’s vision system… mostly by staring at it until it behaves.</em>
+                    </p>
+                </div>
+
+                <!-- Nataliia -->
+                <div class="col text-center" data-aos="zoom-in" data-aos-delay="300">
+                    <img src="{{ url_for('static', filename='img/nataliia.jpeg') }}"
+                         class="rounded-circle team-photo mb-3" alt="Nataliia">
+                    <div class="team-name">Nataliia<br>Shcherba</div>
+                    <p class="mt-2">
+                        <em>Making the robot smarter every day… or at least trying to keep it from picking up the table
+                            again.</em>
+                    </p>
+                </div>
+
+            </div>
+        </div>
+    </section>
+</div>
+
+<div>
+    <section class="dark-blue-bg text-white py-5" id="perspectives">
+        <div class="container">
+            <h2 class="jaro text-center mb-5" data-aos="fade-up">
+                Future Perspectives
+            </h2>
+
+            <div class="timeline">
+                <div class="container-timeline left">
+                    <div class="content black">
+                        <small>Oktober</small>
+                        <p class="mt-2" data-aos="fade-right">Brainstorming for project ideas and definition of our
+                            goal: a
+                            waste-sorting system using the Niryo Ned2 arm. We discussed possible waste categories and
+                            how a
+                            camera-based system could detect and sort objects into different bins.</p>
+                    </div>
+                </div>
+                <div class="container-timeline right">
+                    <div class="content black">
+                        <small>November</small>
+                        <p class="mt-2" data-aos="fade-left">We searched for suitable waste datasets and trained our own
+                            YOLO model. In parallel we set up the Flask
+                            backend and PostgreSQL via Docker Compose and designed the web interface in Figma.
+                            Next, we integrated a segmentation model to detect waste objects, classify each mask with
+                            our
+                            YOLO model and estimate the object orientation for gripping. Some approaches were
+                            implemented to
+                            integrate pick-and-place mechanism.</p>
+                    </div>
+                </div>
+                <div class="container-timeline left">
+                    <div class="content black">
+                        <small>December</small>
+                        <p class="mt-2" data-aos="fade-right">We aim to further optimize our AI pipeline to make
+                            detection,
+                            segmentation and classification more stable and reliable under different lighting and object
+                            conditions. In parallel, we began developing a web interface to provide an intuitive and
+                            user-friendly way to interact with the system — from visualizing detections to controlling
+                            the
+                            robot. Our long-term goal is to combine a robust technical pipeline with an accessible
+                            interface
+                            for seamless real-world usage.</p>
+                    </div>
+                </div>
+                <div class="container-timeline right">
+                    <div class="content black">
+                        <small>January</small>
+                        <p class="mt-2" data-aos="fade-left">In January we were active in the implementing a connecting
+                            point between the robot and the Flask-web- interface. To achieve this goal we decided to use
+                            FastAPI and therefore wrote routes that would allow us to perform on the robot the needed
+                            operations. </p>
+                    </div>
+                </div>
+                <div class="container-timeline left">
+                    <div class="content black">
+                        <small>Future</small>
+                        <p class="mt-2" data-aos="fade-right">We plan to adjust our AI models and increase the dataset
+                            for
+                            more precise detection. This will for sure improve the pipeline and will allow to use robot
+                            in
+                            more general environment.</p>
+                    </div>
+                </div>
+                <div class="container-timeline right">
+                    <div class="content black">
+                        <small>Future</small>
+                        <p class="mt-2" data-aos="fade-left">Long term, our goal is a fully autonomous waste-sorting
+                            station: continuous camera input, real-time detection and segmentation, robust
+                            classification
+                            into waste categories and automatic placement into multiple bins. The system should run
+                            reliably
+                            without manual intervention and be easily extendable with new object classes and improved
+                            neural
+                            models.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+
+<div class="">
+    <footer class="text-center text-lg-start text-white light-blue-bg">
+        <div class="container p-4 pb-0">
+            <section class="">
+                <div class="row">
+                    <div class="col-md-3 col-lg-3 col-xl-3 mx-auto mt-3">
+                        <h6 class="text-uppercase mb-4 font-weight-bold jaro">
+                            The RoboCops
+                        </h6>
+                        <p>
+                            No robots were harmed during development.
+                            Humans, however, drank alarming amounts of coffee.
+                        </p>
+                    </div>
+
+                    <hr class="w-100 clearfix d-md-none"/>
+
+                    <div class="col-md-2 col-lg-2 col-xl-2 mx-auto mt-3">
+                        <h6 class="text-uppercase mb-4 font-weight-bold">Tech Stack</h6>
+                        <p><span class="text-white">Python & Flask</span></p>
+                        <p><span class="text-white">YOLO</span></p>
+                        <p><span class="text-white">Niryo Ned2</span></p>
+                        <p><span class="text-white">OpenCV</span></p>
+                    </div>
+                    <hr class="w-100 clearfix d-md-none"/>
+
+                    <hr class="w-100 clearfix d-md-none"/>
+
+                    <!-- Grid column -->
+                    <div class="col-md-4 col-lg-3 col-xl-3 mx-auto mt-3">
+                        <h6 class="text-uppercase mb-4 font-weight-bold">Contact</h6>
+                        <p><i class="fas fa-home mr-3"></i> Hochschule Hof, 95028 Hof, Germany</p>
+                        <p><i class="fas fa-envelope mr-3"></i> info@gmail.com</p>
+                        <p><i class="fas fa-phone mr-3"></i> + 49 123456780</p>
+                    </div>
+                    <!-- Grid column -->
+
+                    <!-- Grid column -->
+                    <div class="col-md-3 col-lg-2 col-xl-2 mx-auto mt-3">
+                        <h6 class="text-uppercase mb-4 font-weight-bold">Follow us</h6>
+
+                        <!-- Facebook -->
+                        <a
+                                class="btn btn-primary btn-floating m-1"
+                                style="background-color: #3b5998"
+                                href="#!"
+                                role="button"
+                        ><i class="fab fa-facebook-f"></i
+                        ></a>
+
+                        <!-- Twitter -->
+                        <a
+                                class="btn btn-primary btn-floating m-1"
+                                style="background-color: #55acee"
+                                href="#!"
+                                role="button"
+                        ><i class="fab fa-twitter"></i
+                        ></a>
+
+                        <!-- Google -->
+                        <a
+                                class="btn btn-primary btn-floating m-1"
+                                style="background-color: #dd4b39"
+                                href="#!"
+                                role="button"
+                        ><i class="fab fa-google"></i
+                        ></a>
+
+                        <!-- Instagram -->
+                        <a
+                                class="btn btn-primary btn-floating m-1"
+                                style="background-color: #ac2bac"
+                                href="#!"
+                                role="button"
+                        ><i class="fab fa-instagram"></i
+                        ></a>
+
+                        <!-- Linkedin -->
+                        <a
+                                class="btn btn-primary btn-floating m-1"
+                                style="background-color: #0082ca"
+                                href="#!"
+                                role="button"
+                        ><i class="fab fa-linkedin-in"></i
+                        ></a>
+                        <!-- Github -->
+                        <a
+                                class="btn btn-primary btn-floating m-1"
+                                style="background-color: #333333"
+                                href="#!"
+                                role="button"
+                        ><i class="fab fa-github"></i
+                        ></a>
+                    </div>
+                </div>
+                <!--Grid row-->
+            </section>
+            <!-- Section: Links -->
+        </div>
+        <div class="text-center p-3" style="background-color: rgba(0, 0, 0, 0.2)">
+            © 2025-2026 Copyright:
+            <a class="text-white" href="#">The RoboCops</a>
+        </div>
+    </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+    AOS.init({duration: 800});
+</script>
+</body>
+</html>
