@@ -71,3 +71,7 @@ The UI abstracts away technical complexity and makes the system accessible for d
 > See `web_interface/README.md` for usage instructions and UI overview.
 
 ---
+
+## Demo
+🎥 [Watch demo video (Google Drive)](https://drive.google.com/file/d/1Cg3lhjjBBpWLWh20E7gGtq0uRSCoSLY8/view?usp=sharing)
+
